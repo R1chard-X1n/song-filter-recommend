@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>歌单筛选与随机队列 · 离线演示</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><i aria-hidden="true"></i> SONG FILTER</div>
+    <span>离线演示 · 虚构曲目 · 无音频</span>
+  </header>
+  <main>
+    <section class="controls">
+      <h1>今天想听什么？</h1>
+      <p>试试勾选「粤语」和「90 年代」。同一组里满足一项就行，不同组要同时满足。</p>
+      <div id="filters"></div>
+      <div class="row"><strong id="summary" aria-live="polite"></strong><button id="clear" type="button">清空条件</button></div>
+      <button id="apply" type="button" disabled>随机生成队列</button>
+    </section>
+    <section class="queue">
+      <div class="row">
+        <h2 id="heading">原始队列</h2>
+        <button id="restore" type="button" disabled>恢复原队列</button>
+      </div>
+      <p id="status" role="status">选好条件后点击「随机生成队列」，这里会显示新的顺序。</p>
+      <ol id="tracks"></ol>
+    </section>
+  </main>
+  <footer>筛选只改变匹配数量。生成队列后，可以反复洗牌，再一次恢复最初的顺序。刷新页面会重置演示。</footer>
+  <script src="../src/core.js"></script>
+  <script src="../src/storage.js"></script>
+  <script src="../src/controller.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

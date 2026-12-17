@@ -1,0 +1,14 @@
+{
+  "name": "song-filter-recommend",
+  "version": "0.1.0",
+  "private": true,
+  "author": "R1chard-X1n",
+  "license": "MIT",
+  "repository": "github:R1chard-X1n/song-filter-recommend",
+  "description": "用 JavaScript 组合筛选歌单、生成随机队列并恢复原播放状态，附离线交互示例。",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check examples/demo.js && node --test"
+  }
+}

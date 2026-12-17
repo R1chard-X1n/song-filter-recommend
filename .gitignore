@@ -1,0 +1,28 @@
+# Generated files and local dependencies
+/plugin/
+/dist/
+/node_modules/
+/coverage/
+*.log
+
+# Local playback data, private adapters and legacy bundles
+src/netease.js
+src/ui.js
+src/main.js
+local-plugin*/
+adapters/
+session*.json
+song-filter-recommend-data/
+backup/
+stage0/
+research/
+payload/
+release/
+installer/
+*.dll
+*.plugin
+*.zip
+*.env
+.env.*
+Thumbs.db
+.DS_Store
