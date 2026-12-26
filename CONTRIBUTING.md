@@ -19,7 +19,7 @@ npm run check
 | `src/core.js` | 去重、标签计数、组合条件、洗牌及队列上限 |
 | `src/controller.js` | 播放器状态、重复应用、并发调用和恢复确认 |
 | `src/storage.js` | 写入校验、损坏回退、存储隔离和清理失败 |
-| `examples/` | 打开 `demo.html`，按 README 中的 8 → 3 → 8 流程检查 |
+| `examples/`、`index.html` | 打开 `examples/demo.html` 或根目录 `index.html`，按 README 中的 8 → 3 → 8 流程检查 |
 | `tests/` | 使用 Node.js 自带的测试框架，随机相关断言请固定种子 |
 
 ## 提交之前

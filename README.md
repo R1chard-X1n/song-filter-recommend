@@ -1,14 +1,104 @@
-# Song Filter Recommend · 歌单筛选与随机队列
+# Song Filter Recommend
+
+Filter a large music library, shuffle the matches into a temporary queue, and restore the original order and playback state when you are done.
+
+从几千首收藏里组合筛选、随机试听，再恢复原来的队列和播放状态。零运行时依赖，附带可离线打开的交互演示。
+
+**[Live Demo](https://r1chard-x1n.github.io/song-filter-recommend/)** · [Download ZIP](https://github.com/R1chard-X1n/song-filter-recommend/archive/refs/heads/main.zip) · [Quick start](#quick-start) · [中文文档](#中文文档) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
+
+![Offline demo: Cantonese and 1990s filters selected, with a shuffled three-track queue](assets/demo.png)
+
+The screenshot shows the offline demo after selecting **粤语** and **90 年代**, then generating a random queue. Filtering only changes the match count; the original eight-track queue stays available until you restore it.
+
+## Highlights
+
+- **Combine filters** — OR within one dimension, AND across dimensions. Empty filters match the whole library. A misspelled dimension or tag matches nothing, so a typo cannot silently replace the full queue.
+- **Seeded shuffle** — Fisher–Yates on a copy of every match, then the first *N* tracks. The default cap is 1000. The same input order and 32-bit unsigned seed reproduce the same queue.
+- **Restore playback** — the first apply saves queue IDs, current track, mode, play/pause, and volume. Later shuffles keep that original recovery point. Restore succeeds only after those fields match again.
+- **Works offline** — open [`examples/demo.html`](examples/demo.html) or the [root demo](index.html) in a browser. Eight fictional tracks, in-memory state, no account, network, or install step.
+- **Small integration surface** — provide `capture`, `replace`, and `restore`. Optional storage uses `getItem` / `setItem` / `removeItem`. Callers supply songs, tags, and the player.
+
+> **Scope** — reusable logic extracted from a personal music plugin. No platform adapters, client installers, or audio. Track metadata and tags come from the caller. Parts of the code were generated with AI tools such as DeepSeek and Codex.
+
+## Quick start
+
+Clone the repository, then run the snippet below from the repo root with Node.js 22 or 24. No `npm install` is required.
+
+```sh
+git clone https://github.com/R1chard-X1n/song-filter-recommend.git
+cd song-filter-recommend
+node
+```
+
+```js
+const { buildLibrary, filterTracks, planPlayback } = require('./');
+
+const library = buildLibrary([
+  { id: 1, name: '月台以南', artists: ['蓝湾'], tags: { language: '粤语', decade: '90 年代' } },
+  { id: 2, name: '雨天手记', artists: ['远行电台'], tags: { language: '华语', decade: '00 年代' } },
+  { id: 3, name: '半山夜班车', artists: ['南线'], tags: { language: '粤语', decade: '90 年代' } }
+]);
+
+const hits = filterTracks(library, { language: ['粤语', '华语'], decade: '90 年代' });
+const plan = planPlayback(hits, { seed: 42, maxQueue: 1000 });
+console.log(plan.totalMatched, plan.orderedIds); // 2 matches, IDs as strings
+```
+
+To try the UI, open [`examples/demo.html`](examples/demo.html) locally, or visit the **[Live Demo](https://r1chard-x1n.github.io/song-filter-recommend/)**. Enable GitHub Pages from the `main` branch and the repository root (`/`) so that URL serves [`index.html`](index.html).
+
+| Demo action | What you should see |
+| --- | --- |
+| Select **粤语** and **90 年代** | 3 matches; the original queue still has 8 tracks |
+| Click **随机生成队列** | The queue becomes the three matching tracks, in random order |
+| Click **清空条件** | Match count returns to 8; the visible queue still has 3 tracks |
+| Change filters and generate again | A new order; the original 8 tracks can still be restored |
+| Click **恢复原队列** | The original order returns; the current filters stay selected |
+
+The demo shows queue changes only. It does not play audio. Refreshing the page clears demo state.
+
+## Integrate with a player
+
+Pass a player object with `capture`, `replace`, and `restore`. This snippet can continue from the Node.js session above.
+
+```js
+const { createQueueSession } = require('./');
+
+let playerState = {
+  ids: ['10', '11'], currentId: '11', mode: 'repeat', playing: false, volume: 35
+};
+const session = createQueueSession({
+  capture: () => playerState,
+  replace(ids) {
+    playerState = { ...playerState, ids, currentId: ids[0], mode: 'sequence', playing: true };
+  },
+  restore(original) { playerState = original; }
+});
+
+await session.apply(hits, { seed: 42 });
+await session.apply(hits, { seed: 7 });
+await session.restore();
+console.log(playerState.ids); // ['10', '11']
+```
+
+See the [Chinese documentation](#中文文档) for library fields, reserved tags, recovery checks, and storage notes. Browser usage is in [`examples/demo.js`](examples/demo.js). Run `npm run check` to syntax-check the demo script and execute the test suite.
+
+This project is released under the [MIT License](LICENSE). [Third-party notices](THIRD-PARTY-NOTICES.md) record the project origin.
+
+---
+
+# 中文文档
 
 想从几千首收藏里挑出「90 年代的粤语歌」，随机听一会儿，再接着原来的队列听？这组 JavaScript 模块可以把筛选结果变成一条临时队列，并在结束时恢复原来的曲目顺序和播放状态。
 
-[下载源码与离线演示](https://github.com/R1chard-X1n/song-filter-recommend/archive/refs/heads/main.zip) · [使用示例](#在-nodejs-中试用) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
+[在线演示](https://r1chard-x1n.github.io/song-filter-recommend/) · [下载源码与离线演示](https://github.com/R1chard-X1n/song-filter-recommend/archive/refs/heads/main.zip) · [使用示例](#在-nodejs-中试用) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
 
 > **项目范围**　这是从个人音乐插件中提取的通用逻辑。它不包含音乐平台适配器、客户端安装包或音频。歌曲和标签由调用方提供。项目部分代码由 DeepSeek 和 Codex 等 AI 工具辅助生成。
 
 ## 先试一遍
 
-解压上面的 ZIP，保留目录结构，直接用浏览器打开 [`examples/demo.html`](examples/demo.html)。演示里有 8 首虚构歌曲，全部操作都在内存中完成，无需账号、联网或安装依赖。
+打开 [在线演示](https://r1chard-x1n.github.io/song-filter-recommend/)，或解压上面的 ZIP、保留目录结构，直接用浏览器打开 [`examples/demo.html`](examples/demo.html) 或仓库根目录的 [`index.html`](index.html)。演示里有 8 首虚构歌曲，全部操作都在内存中完成，无需账号、联网或安装依赖。
+
+若要用 GitHub Pages 发布演示，请在仓库设置中选择 `main` 分支和根目录 `/`。根目录的 `index.html` 与 `examples/demo.html` 使用同一套演示脚本；`examples/demo.html` 仍按原来的相对路径加载 `src/`，本地直接打开即可。
 
 | 操作 | 可以看到什么 |
 | --- | --- |
